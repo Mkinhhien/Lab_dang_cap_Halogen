@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phòng Thí Nghiệm Ảo Hóa Học 10 - Halogen &amp; Phản Ứng Oxi Hóa - Khử</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    .lab-bench-light {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+    .lab-bench-dark-chamber {
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    .drag-apparatus {
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .drag-apparatus:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.15);
+    }
+    .drag-apparatus:active { cursor: grabbing; }
+    .selected-ring {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+      background-color: #fffbeb !important;
+    }
+
+    .drop-zone { transition: all 0.2s ease; }
+    .drop-zone.drag-over {
+      border-color: #0284c7 !important;
+      background-color: rgba(14, 165, 233, 0.08) !important;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+      transform: scale(1.01);
+    }
+
+    @keyframes flicker {
+      0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); opacity: 0.95; }
+      25% { transform: scaleY(1.08) scaleX(0.94) rotate(1.5deg); opacity: 1; }
+      50% { transform: scaleY(0.94) scaleX(1.04) rotate(-1.5deg); opacity: 0.88; }
+      75% { transform: scaleY(1.05) scaleX(0.97) rotate(1deg); opacity: 1; }
+    }
+    .flame-anim { transform-origin: center bottom; animation: flicker 0.3s infinite ease-in-out; }
+
+    @keyframes brightFlash {
+      0% { filter: drop-shadow(0 0 6px #fef08a); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 28px #facc15) drop-shadow(0 0 46px #f97316); transform: scale(1.1); }
+      100% { filter: drop-shadow(0 0 8px #fef08a); transform: scale(1); }
+    }
+    .na-burn-glow { animation: brightFlash 0.4s infinite ease-in-out; }
+
+    @keyframes feSpark {
+      0% { filter: drop-shadow(0 0 5px #fb923c); }
+      50% { filter: drop-shadow(0 0 20px #ea580c) drop-shadow(0 0 34px #ef4444); }
+      100% { filter: drop-shadow(0 0 6px #fb923c); }
+    }
+    .fe-burn-glow { animation: feSpark 0.38s infinite ease-in-out; }
+
+    @keyframes explodeShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-7px, 4px); }
+      30% { transform: translate(7px, -4px); }
+      45% { transform: translate(-5px, -3px); }
+      60% { transform: translate(5px, 3px); }
+      75% { transform: translate(-3px, 2px); }
+    }
+    .shake-anim { animation: explodeShake 0.48s ease-in-out; }
+
+    @keyframes shockwave {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .shockwave-anim { transform-origin: 105px 85px; animation: shockwave 0.75s ease-out infinite; }
+
+    @keyframes brFade {
+      0% { fill: #c2410c; fill-opacity: 0.72; }
+      100% { fill: #f8fafc; fill-opacity: 0.9; }
+    }
+    .br-fade-anim { animation: brFade 2.6s ease-out forwards; }
+
+    @keyframes smokeRise {
+      0% { transform: translateY(10px) scale(0.8); opacity: 0.2; }
+      40% { opacity: 0.85; }
+      100% { transform: translateY(-22px) scale(1.2); opacity: 0.35; }
+    }
+    .smoke-anim { animation: smokeRise 2.4s infinite ease-out; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-md shadow-sky-500/20 text-white font-bold text-lg">
+          ⚗️
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Phòng Thí Nghiệm Ảo Hóa Học 10
+          </h1>
+          <p class="text-xs text-slate-500">
+            Thực hành tương tác từng bước &amp; Phiếu học tập kiểm tra
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2" aria-label="Chọn phòng thí nghiệm">
+        <button id="tab-room-1" class="room-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition border">
+          <span id="badge-room-1">1</span>
+          <span>Phòng 1: Na + Cl₂</span>
+        </button>
+        <button id="tab-room-2" class="room-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition border">
+          <span id="badge-room-2">🔒</span>
+          <span>Phòng 2: Fe + Cl₂</span>
+        </button>
+        <button id="tab-room-3" class="room-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition border">
+          <span id="badge-room-3">🔒</span>
+          <span>Phòng 3: X₂ + H₂</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-sound" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-medium text-slate-700 flex items-center gap-1.5 transition" title="Bật/Tắt âm thanh">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline">Âm thanh</span>
+        </button>
+        <button id="btn-guide" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-700 transition">
+          ❓ Hướng dẫn
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- ROOM HEADER & STOPWATCH (Only visible in Room 3) -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-start sm:items-center gap-3">
+        <div id="room-icon-box" class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-xl shrink-0">
+          🔥
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="room-title" class="text-base sm:text-lg font-bold text-slate-900">Phòng 1: Phản ứng giữa Na và Cl₂</h2>
+            <span id="room-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              Đang thực hiện
+            </span>
+          </div>
+          <p id="room-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Thao tác trực tiếp trên bàn thí nghiệm: kéo thả nối tiếp các dụng cụ qua từng bước.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0 self-start md:self-auto">
+        <div id="stopwatch-box" class="hidden items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Đồng hồ đo phản ứng</div>
+            <div id="stopwatch-display" class="font-mono-tech text-xl sm:text-2xl font-bold text-emerald-600">00.00 s</div>
+          </div>
+        </div>
+        <button id="btn-reset-room" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 border border-slate-300 shadow-sm transition">
+          ↺ Làm lại phòng này
+        </button>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE LAB BENCH -->
+    <section id="lab-bench-card" class="lab-bench-light border border-slate-200 rounded-2xl p-4 sm:p-5 relative overflow-hidden shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Trình tự thao tác:</span>
+          <div id="step-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="reaction-speed-badge" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"></div>
+      </div>
+
+      <div id="bench-workspace" class="min-h-[360px] flex flex-col justify-between relative"></div>
+    </section>
+
+    <!-- REAL EXPERIMENT VIDEO SECTION -->
+    <section id="video-section" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <span>🎬</span> Video Quan Sát Hiện Tượng Thực Tế (YouTube)
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Sau khi hoàn thành thao tác mô phỏng, hãy xem video thí nghiệm thực tế dưới đây để đối chiếu hiện tượng trước khi làm phiếu học tập.
+          </p>
+        </div>
+        <a id="video-external-link" href="https://www.youtube.com/watch?v=f_ktEzdAWP8" target="_blank" rel="noopener noreferrer"
+           class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold text-rose-700 transition">
+          ▶ Mở trực tiếp trên YouTube ↗
+        </a>
+      </div>
+
+      <div id="video-wrapper" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"></div>
+    </section>
+
+    <!-- WORKSHEET / QUIZ SECTION -->
+    <section id="worksheet-card" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 id="worksheet-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span>📝</span> Phiếu Học Tập &amp; Kiểm Tra Nhanh - Phòng 1
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Hoàn thành thí nghiệm mô phỏng, xem video thực tế và trả lời chính xác phiếu học tập để mở khóa phòng tiếp theo.
+          </p>
+        </div>
+        <span id="worksheet-lock-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          ⏳ Cần hoàn thành thí nghiệm trước
+        </span>
+      </div>
+
+      <div id="worksheet-body" class="space-y-4"></div>
+      <div id="worksheet-feedback" class="mt-4"></div>
+
+      <div id="worksheet-footer" class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+        <button id="btn-submit-quiz" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          ✓ Kiểm tra &amp; Nộp phiếu
+        </button>
+        <button id="btn-next-room" class="hidden px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          Sang Phòng Tiếp Theo →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">Hướng dẫn sử dụng</h3>
+        <button id="btn-close-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+      <div id="modal-content" class="text-sm text-slate-700 space-y-3 leading-relaxed"></div>
+      <div class="pt-2 flex justify-end">
+        <button id="btn-modal-ok" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">
+          Đã hiểu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // AUDIO SYNTHESIZER
+    // =========================================================================
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, duration, type = 'sine', gainVal = 0.1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      playPop() { this.playTone(520, 0.08, 'triangle', 0.09); },
+      playSuccess() {
+        this.playTone(523.25, 0.12, 'sine', 0.11);
+        setTimeout(() => this.playTone(659.25, 0.12, 'sine', 0.11), 90);
+        setTimeout(() => this.playTone(783.99, 0.24, 'sine', 0.13), 180);
+      },
+      playError() {
+        this.playTone(220, 0.15, 'sawtooth', 0.07);
+        setTimeout(() => this.playTone(180, 0.2, 'sawtooth', 0.07), 120);
+      },
+      playBurn() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const bufferSize = this.ctx.sampleRate * 0.55;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 880;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.55);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start();
+        } catch (e) {}
+      },
+      playExplosion(strong = true) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const dur = strong ? 0.8 : 0.45;
+          const bufferSize = this.ctx.sampleRate * dur;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * (strong ? 0.2 : 0.1)));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = strong ? 280 : 520;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(strong ? 0.5 : 0.28, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start();
+        } catch (e) {}
+      }
+    };
+
+    // =========================================================================
+    // STATE & VIDEO REFERENCES
+    // =========================================================================
+    const ROOM_VIDEOS = {
+      1: {
+        id: 'f_ktEzdAWP8',
+        title: 'Thí nghiệm thực tế: Phản ứng giữa Na và Cl₂',
+        channel: 'The Elkchemist',
+        url: 'https://www.youtube.com/watch?v=f_ktEzdAWP8',
+        note: 'Quan sát màu sắc ngọn lửa chói sáng và sản phẩm tạo thành trong bình.'
+      },
+      2: {
+        id: 'ygLDJKG_QSY',
+        title: 'Thí nghiệm thực tế: Phản ứng giữa Fe và Cl₂',
+        channel: 'NCSSM Chemistry',
+        url: 'https://www.youtube.com/watch?v=ygLDJKG_QSY',
+        note: 'Quan sát dây Fe nung nóng cháy sáng và màu sắc của sản phẩm tạo thành.'
+      },
+      3: {
+        id: 'u2ogMUDBaf4',
+        title: 'So sánh tính chất và mức độ hoạt động của F₂, Cl₂, Br₂, I₂',
+        channel: 'OpenLearn - The Open University',
+        url: 'https://www.youtube.com/watch?v=u2ogMUDBaf4',
+        note: 'Video minh họa trạng thái vật lý và mức độ phản ứng của các halogen.'
+      }
+    };
+
+    const state = {
+      currentRoom: 1,
+      unlockedRooms: { 1: true, 2: false, 3: false },
+      completedQuizzes: { 1: false, 2: false, 3: false },
+      selectedToolId: null,
+      timerInterval: null,
+      elapsedMs: 0,
+      r1: { step: 0, naOnSpoon: false, burnerLit: false, naMelted: false, reacted: false },
+      r2: { step: 0, feInTongs: false, burnerLit: false, feHeated: false, reacted: false },
+      r3: {
+        selectedHalogen: null,
+        h2Added: false,
+        ptAdded: false,
+        lightMode: 'dark',
+        tempC: 25,
+        reacting: false,
+        lastOutcome: null,
+        results: { F2: null, Cl2: null, Br2: null, I2: null }
+      }
+    };
+
+    // =========================================================================
+    // HELPERS: TOAST, MODAL, STOPWATCH, DRAG & DROP
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-white border-sky-300 text-sky-900',
+        success: 'bg-emerald-50 border-emerald-400 text-emerald-900',
+        warn: 'bg-amber-50 border-amber-400 text-amber-900',
+        error: 'bg-rose-50 border-rose-400 text-rose-900'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function openModal(title, htmlContent, btnText = 'Đóng') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-content').innerHTML = htmlContent;
+      document.getElementById('btn-modal-ok').textContent = btnText;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+    }
+
+    function resetTimerDisplay() {
+      stopTimer();
+      state.elapsedMs = 0;
+      document.getElementById('stopwatch-display').textContent = '00.00 s';
+    }
+
+    function runTimedReaction(targetDurationMs, onComplete) {
+      stopTimer();
+      state.elapsedMs = 0;
+      const start = performance.now();
+      const display = document.getElementById('stopwatch-display');
+      state.timerInterval = setInterval(() => {
+        const elapsed = performance.now() - start;
+        if (elapsed >= targetDurationMs) {
+          stopTimer();
+          state.elapsedMs = targetDurationMs;
+          display.textContent = (targetDurationMs / 1000).toFixed(2).padStart(5, '0') + ' s';
+          if (onComplete) onComplete();
+        } else {
+          state.elapsedMs = elapsed;
+          display.textContent = (elapsed / 1000).toFixed(2).padStart(5, '0') + ' s';
+        }
+      }, 30);
+    }
+
+    function bindDraggable(el, toolId, enabled = true) {
+      if (!enabled) { el.draggable = false; return; }
+      el.classList.add('drag-apparatus');
+      if (state.selectedToolId === toolId) el.classList.add('selected-ring');
+      el.draggable = true;
+      el.addEventListener('dragstart', (e) => {
+        e.stopPropagation();
+        e.dataTransfer.setData('text/plain', toolId);
+        e.dataTransfer.effectAllowed = 'move';
+        state.selectedToolId = toolId;
+        SoundFX.playPop();
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.playPop();
+        state.selectedToolId = (state.selectedToolId === toolId) ? null : toolId;
+        renderBench();
+      });
+    }
+
+    function bindDropZone(el, handler) {
+      el.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; el.classList.add('drag-over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+      el.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.classList.remove('drag-over');
+        const toolId = e.dataTransfer.getData('text/plain') || state.selectedToolId;
+        state.selectedToolId = null;
+        if (toolId) handler(toolId);
+      });
+      el.addEventListener('click', () => {
+        if (state.selectedToolId) {
+          const toolId = state.selectedToolId;
+          state.selectedToolId = null;
+          handler(toolId);
+        }
+      });
+    }
+
+    // =========================================================================
+    // HEADER & NAVIGATION
+    // =========================================================================
+    function switchRoom(roomNum) {
+      if (!state.unlockedRooms[roomNum]) {
+        SoundFX.playError();
+        showToast(`Phòng ${roomNum} đang khóa! Hãy hoàn thành thí nghiệm và phiếu học tập ở Phòng ${roomNum - 1} trước.`, 'warn');
+        return;
+      }
+      stopTimer();
+      state.currentRoom = roomNum;
+      state.selectedToolId = null;
+      renderAll();
+    }
+
+    function renderHeader() {
+      [1, 2, 3].forEach((r) => {
+        const btn = document.getElementById(`tab-room-${r}`);
+        const badge = document.getElementById(`badge-room-${r}`);
+        const isCurrent = state.currentRoom === r;
+        const isUnlocked = state.unlockedRooms[r];
+        const isDone = state.completedQuizzes[r];
+
+        if (isDone) badge.textContent = '✅';
+        else if (isUnlocked) badge.textContent = `${r}`;
+        else badge.textContent = '🔒';
+
+        btn.className = 'room-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition border ';
+        if (isCurrent) btn.className += 'bg-sky-600 text-white border-sky-600 shadow-sm';
+        else if (isUnlocked) btn.className += 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        else btn.className += 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+      });
+
+      const titles = {
+        1: 'Phòng 1: Phản ứng giữa Na và Cl₂',
+        2: 'Phòng 2: Phản ứng giữa Fe và Cl₂',
+        3: 'Phòng 3: Phản ứng giữa F₂, Cl₂, Br₂, I₂ và H₂'
+      };
+      const subtitles = {
+        1: 'Kéo mẩu Na lên muỗng đốt → Châm đèn cồn & kéo chính muỗng đó vào ngọn lửa → Kéo muỗng Na nóng chảy sang bình Cl₂.',
+        2: 'Kéo kẹp lấy dây Fe từ hộp → Châm đèn cồn & kéo chính kẹp dây Fe vào ngọn lửa → Kéo dây Fe nóng đỏ sang bình Cl₂.',
+        3: 'Nạp H₂ và từng chất vào bình, thử lần lượt các điều kiện (ánh sáng, nhiệt độ, xúc tác) để quan sát hình ảnh phản ứng và đo đồng hồ.'
+      };
+      const icons = { 1: '🔥', 2: '🗜️', 3: '⏱️' };
+
+      document.getElementById('room-title').textContent = titles[state.currentRoom];
+      document.getElementById('room-subtitle').textContent = subtitles[state.currentRoom];
+      document.getElementById('room-icon-box').textContent = icons[state.currentRoom];
+
+      const swBox = document.getElementById('stopwatch-box');
+      if (state.currentRoom === 3) { swBox.classList.remove('hidden'); swBox.classList.add('flex'); }
+      else { swBox.classList.add('hidden'); swBox.classList.remove('flex'); }
+
+      const pill = document.getElementById('room-status-pill');
+      if (state.completedQuizzes[state.currentRoom]) {
+        pill.textContent = 'Đã hoàn thành ✓';
+        pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        pill.textContent = 'Đang thực hiện';
+        pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+      }
+    }
+
+    function renderStepPills() {
+      const container = document.getElementById('step-pills');
+      const speedBadge = document.getElementById('reaction-speed-badge');
+      speedBadge.classList.add('hidden');
+
+      let steps = [];
+      let current = 0;
+      if (state.currentRoom === 1) {
+        steps = ['1. Lấy Na vào muỗng', '2. Châm đèn cồn', '3. Kéo muỗng Na lên đèn cồn (~98°C nóng chảy)', '4. Kéo muỗng vào bình Cl₂'];
+        current = state.r1.step;
+        if (state.r1.reacted) { speedBadge.textContent = '✓ Đã thực hiện xong thí nghiệm'; speedBadge.classList.remove('hidden'); }
+      } else if (state.currentRoom === 2) {
+        steps = ['1. Dùng kẹp lấy dây Fe', '2. Châm đèn cồn', '3. Kéo kẹp dây Fe lên đèn cồn (nung đỏ)', '4. Kéo vào bình Cl₂'];
+        current = state.r2.step;
+        if (state.r2.reacted) { speedBadge.textContent = '✓ Đã thực hiện xong thí nghiệm'; speedBadge.classList.remove('hidden'); }
+      } else {
+        const doneCount = Object.values(state.r3.results).filter(Boolean).length;
+        steps = ['1. Nạp H₂ & chọn Halogen', '2. Thử lần lượt điều kiện', '3. Quan sát hình ảnh & đo đủ 4 chất'];
+        current = doneCount === 4 ? 3 : (state.r3.h2Added && state.r3.selectedHalogen ? 2 : (state.r3.h2Added || state.r3.selectedHalogen ? 1 : 0));
+      }
+
+      container.innerHTML = steps.map((label, idx) => {
+        const done = idx < current || (state.currentRoom === 1 && state.r1.reacted) || (state.currentRoom === 2 && state.r2.reacted);
+        const active = idx === current && !done;
+        const cls = done
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+          : active ? 'bg-sky-50 text-sky-700 border-sky-300' : 'bg-slate-100 text-slate-500 border-slate-200';
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${cls}">${done ? '✓ ' : ''}${label}</span>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // BENCH RENDERING
+    // =========================================================================
+    function renderBench() {
+      renderStepPills();
+      const benchCard = document.getElementById('lab-bench-card');
+      const ws = document.getElementById('bench-workspace');
+
+      if (state.currentRoom === 1) {
+        benchCard.className = 'lab-bench-light border border-slate-200 rounded-2xl p-4 sm:p-5 relative overflow-hidden shadow-sm';
+        renderRoom1Bench(ws);
+      } else if (state.currentRoom === 2) {
+        benchCard.className = 'lab-bench-light border border-slate-200 rounded-2xl p-4 sm:p-5 relative overflow-hidden shadow-sm';
+        renderRoom2Bench(ws);
+      } else {
+        const isDark = state.r3.lightMode === 'dark';
+        benchCard.className = `${isDark ? 'lab-bench-dark-chamber text-slate-100' : 'lab-bench-light text-slate-800'} border border-slate-200 rounded-2xl p-4 sm:p-5 relative overflow-hidden shadow-sm transition-colors duration-300`;
+        renderRoom3Bench(ws);
+      }
+    }
+
+    function renderRoom1Bench(ws) {
+      const r1 = state.r1;
+      ws.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch py-2">
+          <div id="r1-station-1" class="drop-zone rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 flex flex-col items-center justify-between min-h-[290px]">
+            <div class="text-xs font-bold text-slate-700">Trạm 1: Lọ Na &amp; Muỗng đốt</div>
+            <div class="relative w-full flex items-center justify-center my-2">
+              <svg viewBox="0 0 240 165" class="w-full max-w-[240px] h-40">
+                <line x1="56" y1="68" x2="92" y2="26" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <circle cx="56" cy="68" r="2.5" fill="#475569"/>
+                <rect x="88" y="4" width="148" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="94" y="18" fill="#0f172a" font-size="8.5" font-weight="bold">Na (rắn, trắng bạc)</text>
+                <text x="94" y="30" fill="#475569" font-size="7.5">D = 0,97 g/cm³ | t°nc ≈ 97,8°C</text>
+
+                <rect x="18" y="70" width="54" height="74" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+                <rect x="28" y="58" width="34" height="12" rx="2" fill="#94a3b8"/>
+                <rect x="21" y="92" width="48" height="49" rx="4" fill="#fef08a" opacity="0.55"/>
+                <text x="45" y="135" text-anchor="middle" fill="#854d0e" font-size="8" font-weight="bold">Dầu hỏa</text>
+
+                ${!r1.naOnSpoon ? `
+                  <g id="drag-r1-na" class="cursor-grab">
+                    <rect x="36" y="102" width="18" height="14" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                    <text x="45" y="112" text-anchor="middle" fill="#1e293b" font-size="8" font-weight="bold">Na</text>
+                  </g>
+                ` : ''}
+
+                ${!r1.naMelted && !r1.reacted ? `
+                  <g id="drag-r1-spoon-s1" class="${r1.naOnSpoon ? 'cursor-grab' : ''}">
+                    <line x1="125" y1="55" x2="178" y2="128" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+                    <ellipse cx="182" cy="132" rx="16" ry="7" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+                    ${r1.naOnSpoon ? `<rect x="174" y="121" width="15" height="11" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>` : ''}
+                  </g>
+                ` : `<text x="165" y="108" text-anchor="middle" fill="#94a3b8" font-size="9" font-style="italic">(Đã chuyển muỗng)</text>`}
+              </svg>
+            </div>
+            <div class="text-[11px] text-center font-medium ${r1.naOnSpoon ? 'text-emerald-700' : 'text-sky-700'}">
+              ${!r1.naOnSpoon ? 'Bước 1: Kéo mẩu Na trong lọ đặt lên muỗng đốt' : (!r1.naMelted ? 'Bước 3: Kéo chính muỗng chứa Na sang Trạm 2' : '✓ Đã chuyển muỗng sang Trạm 2')}
+            </div>
+          </div>
+
+          <div id="r1-station-2" class="drop-zone rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 flex flex-col items-center justify-between min-h-[290px]">
+            <div class="text-xs font-bold text-slate-700">Trạm 2: Đèn cồn &amp; Bật lửa</div>
+            <div class="relative w-full flex items-center justify-center my-2">
+              <svg viewBox="0 0 240 165" class="w-full max-w-[240px] h-40">
+                <line x1="126" y1="52" x2="155" y2="26" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <rect x="142" y="6" width="94" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="148" y="19" fill="#0f172a" font-size="8" font-weight="bold">Ngọn lửa đèn cồn</text>
+                <text x="148" y="30" fill="#dc2626" font-size="8" font-weight="bold">t° ≈ 600 °C</text>
+
+                ${!r1.burnerLit ? `
+                  <g id="drag-r1-lighter" class="cursor-grab">
+                    <rect x="18" y="96" width="24" height="42" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                    <rect x="22" y="88" width="16" height="8" rx="2" fill="#cbd5e1"/>
+                    <path d="M30 74 C34 80 35 84 30 88 C25 84 26 80 30 74 Z" fill="#f97316"/>
+                    <text x="30" y="122" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="bold">Bật</text>
+                  </g>
+                ` : ''}
+
+                ${r1.burnerLit ? `
+                  <g class="flame-anim">
+                    <path d="M115 36 C128 58 132 76 115 86 C98 76 102 58 115 36 Z" fill="#f97316" opacity="0.88"/>
+                    <path d="M115 48 C123 64 125 75 115 84 C105 75 107 64 115 48 Z" fill="#fde047"/>
+                  </g>
+                ` : ''}
+
+                <rect x="112" y="83" width="6" height="12" fill="#94a3b8"/>
+                <rect x="105" y="93" width="20" height="7" rx="2" fill="#64748b"/>
+                <path d="M80 144 L92 100 L138 100 L150 144 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                <path d="M84 142 L91 120 L139 120 L146 142 Z" fill="#38bdf8" opacity="0.45"/>
+                <text x="115" y="136" text-anchor="middle" fill="#0369a1" font-size="8.5" font-weight="bold">C₂H₅OH</text>
+
+                ${r1.naMelted && !r1.reacted ? `
+                  <g id="drag-r1-spoon-s2" class="cursor-grab">
+                    <line x1="185" y1="30" x2="120" y2="62" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                    <ellipse cx="116" cy="64" rx="14" ry="6" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+                    <ellipse cx="116" cy="61" rx="8" ry="5" fill="#d1d5db" stroke="#6b7280" stroke-width="1.2"/>
+                    <ellipse cx="114" cy="59.5" rx="3" ry="1.5" fill="#ffffff" opacity="0.8"/>
+                  </g>
+                ` : ''}
+              </svg>
+            </div>
+            <div class="text-[11px] text-center font-medium ${r1.naMelted ? 'text-emerald-700' : 'text-slate-600'}">
+              ${!r1.burnerLit ? 'Bước 2: Kéo "Bật lửa" vào bấc đèn cồn' : (!r1.naMelted ? 'Thả muỗng chứa Na vào ngọn lửa' : 'Bước 4: Kéo chính muỗng này sang Bình Cl₂')}
+            </div>
+          </div>
+
+          <div id="r1-station-3" class="drop-zone rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 flex flex-col items-center justify-between min-h-[290px]">
+            <div class="text-xs font-bold text-slate-700">Trạm 3: Bình thủy tinh khí Cl₂</div>
+            <div class="relative w-full flex items-center justify-center my-2">
+              <svg viewBox="0 0 240 165" class="w-full max-w-[240px] h-40">
+                <line x1="115" y1="62" x2="148" y2="26" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <circle cx="115" cy="62" r="2.5" fill="#4d7c0f"/>
+                <rect x="136" y="4" width="102" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="141" y="16" fill="#0f172a" font-size="8" font-weight="bold">Khí Cl₂ (Vàng lục)</text>
+                <text x="141" y="27" fill="#475569" font-size="7.2">Rất độc, nặng hơn KK</text>
+                <text x="141" y="38" fill="#475569" font-size="7.2">Tan ít trong nước</text>
+
+                <rect x="40" y="36" width="84" height="114" rx="10" fill="${r1.reacted ? '#f8fafc' : '#bef264'}" fill-opacity="${r1.reacted ? '0.9' : '0.68'}" stroke="#64748b" stroke-width="2.5"/>
+                <rect x="54" y="24" width="56" height="13" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+
+                ${!r1.reacted ? `<text x="82" y="98" text-anchor="middle" fill="#3f6212" font-size="16" font-weight="bold">Cl₂</text>` : `
+                  <g class="smoke-anim">
+                    <circle cx="64" cy="82" r="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" opacity="0.88"/>
+                    <circle cx="96" cy="76" r="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" opacity="0.9"/>
+                    <circle cx="80" cy="105" r="21" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" opacity="0.85"/>
+                  </g>
+                  <line x1="82" y1="12" x2="82" y2="96" stroke="#64748b" stroke-width="3.5"/>
+                  <circle cx="82" cy="100" r="14" fill="#fde047" class="na-burn-glow"/>
+                  <circle cx="82" cy="100" r="6" fill="#ffffff"/>
+                `}
+              </svg>
+            </div>
+            <div class="text-[11px] text-center font-medium ${r1.reacted ? 'text-emerald-700' : 'text-slate-600'}">
+              ${r1.reacted ? '✓ Quan sát hiện tượng và làm Phiếu học tập bên dưới' : 'Thả muỗng Na nóng chảy vào bình Cl₂'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const naEl = document.getElementById('drag-r1-na');
+      if (naEl) bindDraggable(naEl, 'r1-na', !r1.naOnSpoon);
+      const spoonS1 = document.getElementById('drag-r1-spoon-s1');
+      if (spoonS1 && r1.naOnSpoon) bindDraggable(spoonS1, 'r1-spoon-s1', true);
+      const lighterEl = document.getElementById('drag-r1-lighter');
+      if (lighterEl) bindDraggable(lighterEl, 'r1-lighter', !r1.burnerLit);
+      const spoonS2 = document.getElementById('drag-r1-spoon-s2');
+      if (spoonS2) bindDraggable(spoonS2, 'r1-spoon-s2', true);
+
+      bindDropZone(document.getElementById('r1-station-1'), (toolId) => {
+        if (toolId === 'r1-na' && !r1.naOnSpoon) { r1.naOnSpoon = true; r1.step = 1; SoundFX.playPop(); renderAll(); }
+      });
+      bindDropZone(document.getElementById('r1-station-2'), (toolId) => {
+        if (toolId === 'r1-lighter' && !r1.burnerLit) { r1.burnerLit = true; r1.step = Math.max(r1.step, 2); SoundFX.playBurn(); renderAll(); }
+        else if (toolId === 'r1-spoon-s1') {
+          if (!r1.burnerLit) { SoundFX.playError(); showToast('Hãy châm lửa đèn cồn trước!', 'warn'); return; }
+          r1.naMelted = true; r1.step = 3; SoundFX.playBurn(); renderAll();
+        }
+      });
+      bindDropZone(document.getElementById('r1-station-3'), (toolId) => {
+        if (toolId === 'r1-spoon-s2') {
+          SoundFX.playExplosion(false);
+          setTimeout(() => { r1.reacted = true; r1.step = 4; SoundFX.playSuccess(); renderAll(); }, 550);
+        } else if (toolId === 'r1-spoon-s1') { SoundFX.playError(); showToast('Cần đun nóng chảy Na trên đèn cồn trước!', 'warn'); }
+      });
+    }
+
+    function renderRoom2Bench(ws) {
+      const r2 = state.r2;
+      ws.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch py-2">
+          <div id="r2-station-1" class="drop-zone rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 flex flex-col items-center justify-between min-h-[290px]">
+            <div class="text-xs font-bold text-slate-700">Trạm 1: Hộp dây Fe &amp; Kẹp</div>
+            <div class="relative w-full flex items-center justify-center my-2">
+              <svg viewBox="0 0 240 165" class="w-full max-w-[240px] h-40">
+                <line x1="65" y1="92" x2="105" y2="30" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <circle cx="65" cy="92" r="2.5" fill="#475569"/>
+                <rect x="96" y="4" width="140" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="102" y="18" fill="#0f172a" font-size="8.5" font-weight="bold">Fe (rắn, xám trắng)</text>
+                <text x="102" y="30" fill="#475569" font-size="7.5">D = 7,87 g/cm³ | Không tan/nước</text>
+
+                <rect x="18" y="82" width="76" height="54" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                <rect x="14" y="74" width="84" height="10" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+                <text x="56" y="126" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="bold">Hộp dây Fe</text>
+
+                ${!r2.feInTongs ? `
+                  <path d="M32 98 Q38 90 44 98 T56 98 T68 98 T80 98" fill="none" stroke="#475569" stroke-width="2.5"/>
+                  <g id="drag-r2-tongs" class="cursor-grab">
+                    <line x1="155" y1="52" x2="180" y2="125" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="168" y1="52" x2="180" y2="125" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+                    <text x="172" y="146" text-anchor="middle" fill="#0369a1" font-size="8.5" font-weight="bold">Kẹp thí nghiệm</text>
+                  </g>
+                ` : (!r2.feHeated && !r2.reacted ? `
+                  <g id="drag-r2-tongs-fe-s1" class="cursor-grab">
+                    <line x1="148" y1="45" x2="172" y2="102" stroke="#475569" stroke-width="3.5"/>
+                    <line x1="160" y1="45" x2="172" y2="102" stroke="#64748b" stroke-width="3.5"/>
+                    <path d="M172 102 Q180 112 172 120 T172 138" fill="none" stroke="#475569" stroke-width="3"/>
+                  </g>
+                ` : `<text x="170" y="108" text-anchor="middle" fill="#94a3b8" font-size="9" font-style="italic">(Đã chuyển kẹp)</text>`)}
+              </svg>
+            </div>
+            <div class="text-[11px] text-center font-medium ${r2.feInTongs ? 'text-emerald-700' : 'text-sky-700'}">
+              ${!r2.feInTongs ? 'Bước 1: Kéo "Kẹp thí nghiệm" vào hộp để gắp dây Fe' : (!r2.feHeated ? 'Bước 3: Kéo kẹp giữ dây Fe sang Trạm 2' : '✓ Đã chuyển sang Trạm 2')}
+            </div>
+          </div>
+
+          <div id="r2-station-2" class="drop-zone rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 flex flex-col items-center justify-between min-h-[290px]">
+            <div class="text-xs font-bold text-slate-700">Trạm 2: Đèn cồn nung nóng đỏ</div>
+            <div class="relative w-full flex items-center justify-center my-2">
+              <svg viewBox="0 0 240 165" class="w-full max-w-[240px] h-40">
+                <line x1="126" y1="52" x2="155" y2="26" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <rect x="142" y="6" width="94" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="148" y="19" fill="#0f172a" font-size="8" font-weight="bold">Nung nóng đỏ Fe</text>
+                <text x="148" y="30" fill="#dc2626" font-size="8" font-weight="bold">t° ≈ 600 °C</text>
+
+                ${!r2.burnerLit ? `
+                  <g id="drag-r2-lighter" class="cursor-grab">
+                    <rect x="18" y="96" width="24" height="42" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                    <rect x="22" y="88" width="16" height="8" rx="2" fill="#cbd5e1"/>
+                    <path d="M30 74 C34 80 35 84 30 88 C25 84 26 80 30 74 Z" fill="#f97316"/>
+                    <text x="30" y="122" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="bold">Bật</text>
+                  </g>
+                ` : ''}
+
+                ${r2.burnerLit ? `
+                  <g class="flame-anim">
+                    <path d="M115 36 C128 58 132 76 115 86 C98 76 102 58 115 36 Z" fill="#f97316" opacity="0.88"/>
+                    <path d="M115 48 C123 64 125 75 115 84 C105 75 107 64 115 48 Z" fill="#fde047"/>
+                  </g>
+                ` : ''}
+
+                <rect x="112" y="83" width="6" height="12" fill="#94a3b8"/>
+                <rect x="105" y="93" width="20" height="7" rx="2" fill="#64748b"/>
+                <path d="M80 144 L92 100 L138 100 L150 144 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                <path d="M84 142 L91 120 L139 120 L146 142 Z" fill="#38bdf8" opacity="0.45"/>
+
+                ${r2.feHeated && !r2.reacted ? `
+                  <g id="drag-r2-tongs-fe-s2" class="cursor-grab">
+                    <line x1="185" y1="24" x2="128" y2="56" stroke="#475569" stroke-width="3.5"/>
+                    <path d="M128 56 Q120 64 114 60 T106 66" fill="none" stroke="#ef4444" stroke-width="3.5" class="fe-burn-glow"/>
+                  </g>
+                ` : ''}
+              </svg>
+            </div>
+            <div class="text-[11px] text-center font-medium ${r2.feHeated ? 'text-emerald-700' : 'text-slate-600'}">
+              ${!r2.burnerLit ? 'Bước 2: Kéo "Bật lửa" để châm đèn cồn' : (!r2.feHeated ? 'Thả kẹp dây Fe vào ngọn lửa' : 'Bước 4: Kéo kẹp dây Fe nóng đỏ sang Bình Cl₂')}
+            </div>
+          </div>
+
+          <div id="r2-station-3" class="drop-zone rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 flex flex-col items-center justify-between min-h-[290px]">
+            <div class="text-xs font-bold text-slate-700">Trạm 3: Bình thủy tinh khí Cl₂</div>
+            <div class="relative w-full flex items-center justify-center my-2">
+              <svg viewBox="0 0 240 165" class="w-full max-w-[240px] h-40">
+                <line x1="115" y1="62" x2="148" y2="26" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <circle cx="115" cy="62" r="2.5" fill="#4d7c0f"/>
+                <rect x="136" y="4" width="102" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="141" y="16" fill="#0f172a" font-size="8" font-weight="bold">Khí Cl₂ (Vàng lục)</text>
+                <text x="141" y="27" fill="#475569" font-size="7.2">Rất độc, D = 3,21 g/L</text>
+                <text x="141" y="38" fill="#475569" font-size="7.2">Nặng hơn không khí</text>
+
+                <rect x="40" y="36" width="84" height="114" rx="10" fill="${r2.reacted ? '#9a3412' : '#bef264'}" fill-opacity="0.68" stroke="#64748b" stroke-width="2.5"/>
+                <rect x="54" y="24" width="56" height="13" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+
+                ${!r2.reacted ? `<text x="82" y="98" text-anchor="middle" fill="#3f6212" font-size="16" font-weight="bold">Cl₂</text>` : `
+                  <g class="smoke-anim">
+                    <circle cx="64" cy="82" r="18" fill="#9a3412" opacity="0.72"/>
+                    <circle cx="96" cy="76" r="20" fill="#7c2d12" opacity="0.78"/>
+                    <circle cx="80" cy="105" r="21" fill="#c2410c" opacity="0.65"/>
+                  </g>
+                  <line x1="82" y1="12" x2="82" y2="75" stroke="#475569" stroke-width="3"/>
+                  <path d="M82 75 Q88 85 82 95 T82 112" fill="none" stroke="#fb923c" stroke-width="3" class="fe-burn-glow"/>
+                `}
+              </svg>
+            </div>
+            <div class="text-[11px] text-center font-medium ${r2.reacted ? 'text-emerald-700' : 'text-slate-600'}">
+              ${r2.reacted ? '✓ Quan sát hiện tượng và làm Phiếu học tập bên dưới' : 'Thả dây Fe nóng đỏ vào bình Cl₂'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const tongsEl = document.getElementById('drag-r2-tongs');
+      if (tongsEl) bindDraggable(tongsEl, 'r2-tongs', !r2.feInTongs);
+      const tongsS1 = document.getElementById('drag-r2-tongs-fe-s1');
+      if (tongsS1) bindDraggable(tongsS1, 'r2-tongs-fe-s1', true);
+      const lighterEl = document.getElementById('drag-r2-lighter');
+      if (lighterEl) bindDraggable(lighterEl, 'r2-lighter', !r2.burnerLit);
+      const tongsS2 = document.getElementById('drag-r2-tongs-fe-s2');
+      if (tongsS2) bindDraggable(tongsS2, 'r2-tongs-fe-s2', true);
+
+      bindDropZone(document.getElementById('r2-station-1'), (toolId) => {
+        if (toolId === 'r2-tongs' && !r2.feInTongs) { r2.feInTongs = true; r2.step = 1; SoundFX.playPop(); renderAll(); }
+      });
+      bindDropZone(document.getElementById('r2-station-2'), (toolId) => {
+        if (toolId === 'r2-lighter' && !r2.burnerLit) { r2.burnerLit = true; r2.step = Math.max(r2.step, 2); SoundFX.playBurn(); renderAll(); }
+        else if (toolId === 'r2-tongs-fe-s1') {
+          if (!r2.burnerLit) { SoundFX.playError(); showToast('Hãy châm lửa đèn cồn trước!', 'warn'); return; }
+          r2.feHeated = true; r2.step = 3; SoundFX.playBurn(); renderAll();
+        }
+      });
+      bindDropZone(document.getElementById('r2-station-3'), (toolId) => {
+        if (toolId === 'r2-tongs-fe-s2') {
+          SoundFX.playBurn();
+          setTimeout(() => { r2.reacted = true; r2.step = 4; SoundFX.playSuccess(); renderAll(); }, 700);
+        } else if (toolId === 'r2-tongs-fe-s1') { SoundFX.playError(); showToast('Cần nung nóng đỏ dây Fe trên đèn cồn trước!', 'warn'); }
+      });
+    }
+
+    function renderRoom3Bench(ws) {
+      const r3 = state.r3;
+      const isDark = r3.lightMode === 'dark';
+      const halogenMeta = {
+        F2: { fill: '#d9f99d', text: '#3f6212' },
+        Cl2: { fill: '#bef264', text: '#365314' },
+        Br2: { fill: '#c2410c', text: '#ffffff' },
+        I2: { fill: '#9333ea', text: '#ffffff' }
+      };
+      const hInfo = r3.selectedHalogen ? halogenMeta[r3.selectedHalogen] : null;
+      const out = r3.lastOutcome;
+      const reactedHere = out && out.status === 'success' && out.halogen === r3.selectedHalogen;
+
+      let flaskFill = hInfo ? hInfo.fill : '#ffffff';
+      let flaskOpacity = hInfo ? '0.68' : '0.85';
+      let flaskAnimClass = '';
+      if (reactedHere) {
+        if (out.visualType === 'explode_strong' || out.visualType === 'explode') { flaskFill = '#f8fafc'; flaskOpacity = '0.9'; }
+        else if (out.visualType === 'calm') { flaskAnimClass = 'br-fade-anim'; }
+        else if (out.visualType === 'reversible') { flaskFill = '#d8b4fe'; flaskOpacity = '0.52'; }
+      }
+
+      ws.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch py-1">
+          <div class="lg:col-span-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-700'}">1. Kéo hóa chất vào bình phản ứng (hoặc chạm chọn):</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${[
+                  { id: 'r3-H2', name: 'Khí H₂', sub: 'Không màu, nhẹ nhất', bg: 'bg-sky-50 border-sky-200 text-sky-900 col-span-2' },
+                  { id: 'r3-F2', name: 'Khí F₂', sub: 'Lục nhạt | Rất độc', bg: 'bg-lime-50 border-lime-300 text-lime-900' },
+                  { id: 'r3-Cl2', name: 'Khí Cl₂', sub: 'Vàng lục | Độc', bg: 'bg-lime-100 border-lime-400 text-lime-950' },
+                  { id: 'r3-Br2', name: 'Hơi Br₂', sub: 'Nâu đỏ | Độc', bg: 'bg-orange-100 border-orange-300 text-orange-950' },
+                  { id: 'r3-I2', name: 'Hơi I₂', sub: 'Tím đen | Thăng hoa', bg: 'bg-purple-100 border-purple-300 text-purple-950' }
+                ].map(item => `
+                  <div data-r3-tool="${item.id}" class="r3-drag-card drag-apparatus p-2.5 rounded-xl border ${item.bg} ${state.selectedToolId === item.id ? 'selected-ring' : ''}">
+                    <div class="text-xs font-bold">${item.name}</div>
+                    <div class="text-[10px] opacity-80">${item.sub}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl border ${isDark ? 'border-slate-600 bg-slate-800/80' : 'border-slate-200 bg-slate-50'}">
+              <div class="text-[11px] font-bold mb-2 ${isDark ? 'text-slate-200' : 'text-slate-700'}">Tiến độ đo 4 phản ứng với H₂:</div>
+              <div class="grid grid-cols-4 gap-1.5 text-center text-xs font-bold">
+                ${['F2', 'Cl2', 'Br2', 'I2'].map(k => {
+                  const res = r3.results[k];
+                  return `
+                    <div class="py-1.5 px-1 rounded-lg border ${res ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-400'}">
+                      <div>${k.replace('2', '₂')} ${res ? '✓' : ''}</div>
+                      <div class="text-[10px] font-mono-tech">${res ? (res.timeMs / 1000).toFixed(2) + 's' : '--'}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="r3-chamber" class="lg:col-span-4 drop-zone rounded-2xl border-2 border-dashed ${isDark ? 'border-slate-500 bg-slate-800/70' : 'border-slate-300 bg-slate-50/80'} p-3 flex flex-col items-center justify-between min-h-[300px]">
+            <div class="text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-700'}">Bình Phản Ứng Kín</div>
+            <svg viewBox="0 0 210 180" class="w-52 h-44">
+              ${r3.lightMode === 'uv' ? `
+                <line x1="25" y1="18" x2="65" y2="55" stroke="#eab308" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <line x1="185" y1="18" x2="145" y2="55" stroke="#eab308" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="105" y="15" text-anchor="middle" fill="#eab308" font-size="9.5" font-weight="bold">☀ Chiếu sáng / UV</text>
+              ` : `<text x="105" y="15" text-anchor="middle" fill="${isDark ? '#cbd5e1' : '#64748b'}" font-size="9.5" font-weight="bold">🌑 Trong bóng tối</text>`}
+
+              <rect x="48" y="32" width="114" height="106" rx="14" class="${flaskAnimClass}" fill="${flaskFill}" fill-opacity="${flaskOpacity}" stroke="#64748b" stroke-width="2.5"/>
+              <rect x="78" y="20" width="54" height="13" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+
+              ${!reactedHere ? `
+                ${r3.h2Added ? `<circle cx="82" cy="76" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/><text x="82" y="80" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="bold">H₂</text>` : ''}
+                ${hInfo ? `<circle cx="128" cy="78" r="17" fill="${hInfo.fill}" stroke="#334155" stroke-width="1.2"/><text x="128" y="82" text-anchor="middle" fill="${hInfo.text}" font-size="11" font-weight="bold">${r3.selectedHalogen}</text>` : ''}
+              ` : `
+                ${out.visualType === 'explode_strong' ? `
+                  <g class="shockwave-anim">
+                    <circle cx="105" cy="85" r="38" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-dasharray="6 4"/>
+                    <circle cx="105" cy="85" r="24" fill="#fef08a" opacity="0.85"/>
+                  </g>
+                  <polygon points="105,42 117,68 146,66 124,86 136,115 105,100 74,115 86,86 64,66 93,68" fill="#ef4444" stroke="#fde047" stroke-width="2.5"/>
+                ` : ''}
+                ${out.visualType === 'explode' ? `
+                  <g class="shockwave-anim"><circle cx="105" cy="85" r="28" fill="none" stroke="#f97316" stroke-width="3"/></g>
+                  <polygon points="105,54 113,73 134,73 118,86 125,107 105,95 85,107 92,86 76,73 97,73" fill="#fb923c" stroke="#fde047" stroke-width="1.5"/>
+                ` : ''}
+                ${out.visualType === 'calm' ? `
+                  <g class="smoke-anim">
+                    <circle cx="84" cy="82" r="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+                    <circle cx="122" cy="74" r="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+                    <circle cx="102" cy="64" r="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+                  </g>
+                ` : ''}
+                ${out.visualType === 'reversible' ? `<text x="105" y="90" text-anchor="middle" fill="#6b21a8" font-size="28" font-weight="bold">⇌</text>` : ''}
+              `}
+
+              ${r3.ptAdded ? `<rect x="80" y="122" width="50" height="7" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1"/><text x="105" y="118" text-anchor="middle" fill="#1e293b" font-size="8" font-weight="bold">Pt</text>` : ''}
+
+              <rect x="56" y="142" width="98" height="10" rx="3" fill="${r3.tempC > 25 ? '#dc2626' : '#cbd5e1'}"/>
+              <text x="105" y="168" text-anchor="middle" fill="${r3.tempC > 25 ? '#dc2626' : (isDark ? '#e2e8f0' : '#475569')}" font-size="9.5" font-weight="bold">Nhiệt độ tại bình: ${r3.tempC} °C</text>
+            </svg>
+
+            ${out && out.status === 'no_reaction' ? `
+              <div class="w-full p-2 rounded-xl border bg-rose-50 border-rose-300 text-rose-800 text-[11px] text-center font-semibold">
+                ${out.notice}
+              </div>
+            ` : `
+              <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-medium">H₂: ${r3.h2Added ? '✓' : 'Chưa'}</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-medium">Halogen: ${r3.selectedHalogen || 'Chưa'}</span>
+              </div>
+            `}
+          </div>
+
+          <div class="lg:col-span-4 rounded-2xl border ${isDark ? 'border-slate-600 bg-slate-800 text-slate-100' : 'border-slate-200 bg-slate-50 text-slate-800'} p-3.5 flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-600">2. Thử lần lượt các điều kiện phản ứng</div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Ánh sáng:</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button data-light="dark" class="r3-light-btn px-2 py-1.5 rounded-lg text-xs font-semibold border ${r3.lightMode === 'dark' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'}">🌑 Bóng tối</button>
+                  <button data-light="uv" class="r3-light-btn px-2 py-1.5 rounded-lg text-xs font-semibold border ${r3.lightMode === 'uv' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-300'}">☀️ Chiếu sáng (UV)</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Nhiệt độ lò đun:</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button data-temp="25" class="r3-temp-btn px-2 py-1.5 rounded-lg text-xs font-semibold border ${r3.tempC === 25 ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">25 °C (Phòng)</button>
+                  <button data-temp="200" class="r3-temp-btn px-2 py-1.5 rounded-lg text-xs font-semibold border ${r3.tempC === 200 ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-700 border-slate-300'}">~200 °C</button>
+                  <button data-temp="300" class="r3-temp-btn px-2 py-1.5 rounded-lg text-xs font-semibold border ${r3.tempC === 300 ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300'}">~300 °C</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Chất xúc tác:</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="r3-pt-none" class="px-2 py-1.5 rounded-lg text-xs font-semibold border ${!r3.ptAdded ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-700 border-slate-300'}">Không xúc tác</button>
+                  <button id="r3-pt-yes" class="px-2 py-1.5 rounded-lg text-xs font-semibold border ${r3.ptAdded ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-300'}">Có xúc tác Pt</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <button id="r3-btn-run" ${r3.reacting ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                ▶ Thử phản ứng &amp; Bấm đồng hồ
+              </button>
+              <button id="r3-clear-chamber" class="w-full py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+                ↺ Rửa bình chọn Halogen khác
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.r3-drag-card').forEach(card => bindDraggable(card, card.dataset.r3Tool, !r3.reacting));
+      bindDropZone(document.getElementById('r3-chamber'), (toolId) => {
+        if (toolId === 'r3-H2') { r3.h2Added = true; r3.lastOutcome = null; SoundFX.playPop(); renderAll(); }
+        else if (['r3-F2', 'r3-Cl2', 'r3-Br2', 'r3-I2'].includes(toolId)) {
+          r3.selectedHalogen = toolId.replace('r3-', ''); r3.lastOutcome = null; SoundFX.playPop(); renderAll();
+        }
+      });
+      document.getElementById('r3-clear-chamber').addEventListener('click', () => {
+        r3.h2Added = false; r3.selectedHalogen = null; r3.ptAdded = false; r3.lightMode = 'dark'; r3.tempC = 25; r3.lastOutcome = null;
+        resetTimerDisplay(); renderAll();
+      });
+      document.querySelectorAll('.r3-light-btn').forEach(btn => btn.addEventListener('click', () => { r3.lightMode = btn.dataset.light; r3.lastOutcome = null; SoundFX.playPop(); renderBench(); }));
+      document.querySelectorAll('.r3-temp-btn').forEach(btn => btn.addEventListener('click', () => { r3.tempC = Number(btn.dataset.temp); r3.lastOutcome = null; SoundFX.playPop(); renderBench(); }));
+      document.getElementById('r3-pt-none').addEventListener('click', () => { r3.ptAdded = false; r3.lastOutcome = null; SoundFX.playPop(); renderBench(); });
+      document.getElementById('r3-pt-yes').addEventListener('click', () => { r3.ptAdded = true; r3.lastOutcome = null; SoundFX.playPop(); renderBench(); });
+      document.getElementById('r3-btn-run').addEventListener('click', executeRoom3Reaction);
+    }
+
+    function executeRoom3Reaction() {
+      const r3 = state.r3;
+      if (!r3.h2Added || !r3.selectedHalogen) {
+        SoundFX.playError(); showToast('Hãy kéo cả khí H₂ và một Halogen vào bình trước!', 'warn'); return;
+      }
+      const x = r3.selectedHalogen;
+      let valid = false, durationMs = 0, visualType = '', isExpl = false, strongExpl = false;
+
+      if (x === 'F2') { valid = true; durationMs = 150; visualType = 'explode_strong'; isExpl = true; strongExpl = true; }
+      else if (x === 'Cl2') {
+        if (r3.lightMode === 'dark' && r3.tempC === 25) {
+          SoundFX.playError();
+          r3.lastOutcome = { status: 'no_reaction', halogen: x, notice: '❌ Chưa xảy ra phản ứng ở điều kiện này. Hãy thử thay đổi điều kiện ánh sáng, nhiệt độ hoặc chất xúc tác!' };
+          renderBench(); return;
+        }
+        valid = true; durationMs = 650; visualType = 'explode'; isExpl = true;
+      } else if (x === 'Br2') {
+        if (!r3.ptAdded || r3.tempC < 200) {
+          SoundFX.playError();
+          r3.lastOutcome = { status: 'no_reaction', halogen: x, notice: '❌ Chưa xảy ra phản ứng ở điều kiện này. Hãy thử thay đổi nhiệt độ hoặc chất xúc tác!' };
+          renderBench(); return;
+        }
+        valid = true; durationMs = 3200; visualType = 'calm';
+      } else if (x === 'I2') {
+        if (!r3.ptAdded || r3.tempC < 300) {
+          SoundFX.playError();
+          r3.lastOutcome = { status: 'no_reaction', halogen: x, notice: '❌ Chưa xảy ra phản ứng ở điều kiện này. Hãy thử thay đổi nhiệt độ hoặc chất xúc tác!' };
+          renderBench(); return;
+        }
+        valid = true; durationMs = 5800; visualType = 'reversible';
+      }
+
+      if (valid) {
+        r3.reacting = true;
+        if (isExpl) {
+          SoundFX.playExplosion(strongExpl);
+          const bench = document.getElementById('lab-bench-card');
+          bench.classList.add('shake-anim');
+          setTimeout(() => bench.classList.remove('shake-anim'), 500);
+        } else { SoundFX.playBurn(); }
+        runTimedReaction(durationMs, () => {
+          r3.reacting = false;
+          r3.results[x] = { timeMs: durationMs };
+          r3.lastOutcome = { status: 'success', halogen: x, visualType };
+          SoundFX.playSuccess();
+          renderAll();
+        });
+      }
+    }
+
+    // =========================================================================
+    // VIDEO SECTION
+    // =========================================================================
+    function renderVideoSection() {
+      const v = ROOM_VIDEOS[state.currentRoom];
+      document.getElementById('video-external-link').href = v.url;
+      document.getElementById('video-wrapper').innerHTML = `
+        <div class="lg:col-span-7 aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+          <iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.id}" title="${v.title}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="lg:col-span-5 space-y-2.5 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-600">Video thực nghiệm đối chiếu</div>
+          <h4 class="text-sm font-bold text-slate-900">${v.title}</h4>
+          <p class="text-xs text-slate-600">Kênh: <span class="font-semibold">${v.channel}</span></p>
+          <p class="text-xs text-slate-700 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">${v.note}</p>
+          <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-semibold text-sky-600 hover:underline">
+            Xem trên YouTube nếu trình duyệt chặn khung nhúng ↗
+          </a>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // WORKSHEET: UNIFIED CHEMICAL SYMBOLS + MULTI-COLUMN CHECKBOX CONDITIONS
+    // =========================================================================
+    function normText(str) {
+      return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+    function normEquation(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/₂/g, '2')
+        .replace(/₃/g, '3')
+        .replace(/→|⟶|=>|=/g, '->')
+        .replace(/\s+/g, '');
+    }
+
+    function renderWorksheet() {
+      const r = state.currentRoom;
+      const titleEl = document.getElementById('worksheet-title');
+      const lockBadge = document.getElementById('worksheet-lock-badge');
+      const bodyEl = document.getElementById('worksheet-body');
+      const submitBtn = document.getElementById('btn-submit-quiz');
+      const nextBtn = document.getElementById('btn-next-room');
+      document.getElementById('worksheet-feedback').innerHTML = '';
+
+      titleEl.innerHTML = `<span>📝</span> Phiếu Học Tập &amp; Kiểm Tra Nhanh - Phòng ${r}`;
+
+      let expDone = false;
+      if (r === 1) expDone = state.r1.reacted;
+      if (r === 2) expDone = state.r2.reacted;
+      if (r === 3) expDone = Object.values(state.r3.results).every(Boolean);
+
+      if (state.completedQuizzes[r]) {
+        lockBadge.textContent = '✅ Đã hoàn thành chính xác';
+        lockBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (expDone) {
+        lockBadge.textContent = '🔓 Đã mở khóa phiếu học tập';
+        lockBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+      } else {
+        lockBadge.textContent = r === 3 ? '⏳ Cần đo đủ 4 thí nghiệm trước' : '⏳ Cần hoàn thành thí nghiệm trước';
+        lockBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      submitBtn.disabled = !expDone;
+      if (state.completedQuizzes[r] && r < 3) nextBtn.classList.remove('hidden');
+      else nextBtn.classList.add('hidden');
+
+      if (r === 1) {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4 text-xs sm:text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Câu 1a (Trả lời ngắn): Chất khử trong phản ứng giữa Na và Cl₂ là chất nào?</label>
+                <input id="q1-red" type="text" placeholder="Nhập công thức hóa học..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Câu 1b (Trả lời ngắn): Chất oxi hóa trong phản ứng giữa Na và Cl₂ là chất nào?</label>
+                <input id="q1-ox" type="text" placeholder="Nhập công thức hóa học..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900" />
+              </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200 leading-loose">
+              <div class="font-semibold text-slate-800 mb-1">Câu 2 (Điền khuyết): Hoàn thành câu giải thích sự tạo thành liên kết trong NaCl:</div>
+              <span>"Mỗi nguyên tử Na </span>
+              <input id="q1-e1" type="text" placeholder="..." class="inline-block w-24 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+              <span> 1e, mỗi nguyên tử Cl </span>
+              <input id="q1-e2" type="text" placeholder="..." class="inline-block w-24 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+              <span> 1e tạo thành hợp chất NaCl có liên kết </span>
+              <input id="q1-bond" type="text" placeholder="..." class="inline-block w-28 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+              <span>."</span>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Câu 3 (Trả lời ngắn): Viết phương trình hóa học của phản ứng giữa Na và Cl₂:</label>
+              <input id="q1-eq" type="text" placeholder="Nhập phương trình hóa học..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono-tech text-xs text-slate-900" />
+            </div>
+
+            <div class="space-y-2">
+              <div class="font-semibold text-slate-800">Câu 4 (Trắc nghiệm): Hiện tượng quan sát được khi đưa Na nóng chảy vào bình khí Cl₂ là:</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q1-phen" value="a" class="text-sky-600" /> <span>Na không cháy, chỉ tan chậm trong Cl₂ tạo dung dịch không màu.</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q1-phen" value="b" class="text-sky-600" /> <span>Na nóng chảy cháy với ngọn lửa sáng chói, tạo khói trắng NaCl bám thành bình.</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q1-phen" value="c" class="text-sky-600" /> <span>Xuất hiện khói màu nâu đỏ đặc trưng và không có ngọn lửa.</span></label>
+            </div>
+          </div>
+        `;
+      } else if (r === 2) {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4 text-xs sm:text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Câu 1a (Trả lời ngắn): Chất khử trong phản ứng giữa Fe và Cl₂ là chất nào?</label>
+                <input id="q2-red" type="text" placeholder="Nhập công thức hóa học..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1">Câu 1b (Trả lời ngắn): Chất oxi hóa trong phản ứng giữa Fe và Cl₂ là chất nào?</label>
+                <input id="q2-ox" type="text" placeholder="Nhập công thức hóa học..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900" />
+              </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200 leading-loose">
+              <div class="font-semibold text-slate-800 mb-1">Câu 2 (Điền khuyết): Hoàn thành câu giải thích sự tạo thành liên kết trong FeCl₃:</div>
+              <span>"Mỗi nguyên tử Fe </span>
+              <input id="q2-e1" type="text" placeholder="..." class="inline-block w-24 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+              <span> 3e, mỗi nguyên tử Cl </span>
+              <input id="q2-e2" type="text" placeholder="..." class="inline-block w-24 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+              <span> 1e tạo thành hợp chất FeCl₃ có liên kết </span>
+              <input id="q2-bond" type="text" placeholder="..." class="inline-block w-36 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+              <span>."</span>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-800 mb-1">Câu 3 (Trả lời ngắn): Viết phương trình hóa học của phản ứng giữa Fe và Cl₂:</label>
+              <input id="q2-eq" type="text" placeholder="Nhập phương trình hóa học..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono-tech text-xs text-slate-900" />
+            </div>
+
+            <div class="space-y-2">
+              <div class="font-semibold text-slate-800">Câu 4 (Trắc nghiệm): Hiện tượng quan sát được khi đưa dây Fe nóng đỏ vào bình khí Cl₂ là:</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q2-phen" value="a" class="text-sky-600" /> <span>Dây Fe cháy trong khí Cl₂ tạo thành khói màu nâu đỏ FeCl₃.</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q2-phen" value="b" class="text-sky-600" /> <span>Dây Fe cháy với ngọn lửa xanh lam và tạo khói trắng.</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q2-phen" value="c" class="text-sky-600" /> <span>Dây Fe nguội dần, không có phản ứng xảy ra.</span></label>
+            </div>
+          </div>
+        `;
+      } else {
+        const condCols = [
+          { key: 'dark', label: 'Bóng tối' },
+          { key: 'light', label: 'Ánh sáng / t°' },
+          { key: 't25', label: '25 °C (Phòng)' },
+          { key: 't200', label: '~200 °C' },
+          { key: 't300', label: '~300 °C' },
+          { key: 'pt', label: 'Xúc tác Pt' }
+        ];
+        const rows = [
+          { id: 'f2', left: 'H₂ + F₂ ⟶' },
+          { id: 'cl2', left: 'H₂ + Cl₂ ⟶' },
+          { id: 'br2', left: 'H₂ + Br₂ ⟶' },
+          { id: 'i2', left: 'H₂ + I₂ ⇌' }
+        ];
+
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4 text-xs sm:text-sm">
+            <div class="font-bold text-emerald-800">Phần 1: Hoàn thành Bảng 21.3 (Điền sản phẩm, tick chọn các điều kiện phản ứng và viết đặc điểm phản ứng)</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse bg-white rounded-xl overflow-hidden border border-slate-200">
+                <thead>
+                  <tr class="bg-emerald-700 text-white text-center">
+                    <th rowspan="2" class="p-2.5 text-left border-r border-emerald-600">Phản ứng (Điền sản phẩm)</th>
+                    <th colspan="6" class="p-1.5 border-b border-r border-emerald-600">Điều kiện phản ứng (Tick chọn ô phù hợp)</th>
+                    <th rowspan="2" class="p-2.5 text-left">Đặc điểm phản ứng (Tự luận ngắn)</th>
+                  </tr>
+                  <tr class="bg-emerald-600 text-white text-[11px] text-center">
+                    ${condCols.map(c => `<th class="p-1.5 border-r border-emerald-500 whitespace-nowrap">${c.label}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${rows.map(row => `
+                    <tr>
+                      <td class="p-2.5 font-mono-tech font-bold whitespace-nowrap border-r border-slate-200">
+                        ${row.left} <input id="q3-${row.id}-prod" type="text" placeholder="..." class="w-16 border border-slate-300 rounded px-1.5 py-1 text-xs font-mono-tech" />
+                      </td>
+                      ${condCols.map(c => `
+                        <td class="p-2 text-center border-r border-slate-100">
+                          <input type="checkbox" name="q3-${row.id}-cond" value="${c.key}" class="w-4 h-4 rounded border-slate-300 text-emerald-600 cursor-pointer" />
+                        </td>
+                      `).join('')}
+                      <td class="p-2">
+                        <input id="q3-${row.id}-feat" type="text" placeholder="Nhập đặc điểm..." class="w-full min-w-[130px] border border-slate-300 rounded px-2 py-1.5 text-xs" />
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 leading-loose space-y-2">
+              <div class="font-bold text-slate-800">Phần 2 (Điền khuyết): Trình bày xu hướng phản ứng của các đơn chất F₂, Cl₂, Br₂, I₂ với H₂:</div>
+              <p class="text-slate-700">
+                "Từ F₂ đến I₂, khả năng phản ứng với H₂
+                <input id="q3-t1" type="text" placeholder="..." class="inline-block w-28 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+                do tính
+                <input id="q3-t2" type="text" placeholder="..." class="inline-block w-28 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+                của các halogen giảm dần. Nguyên nhân là từ F đến I, bán kính nguyên tử
+                <input id="q3-t3" type="text" placeholder="..." class="inline-block w-28 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+                nên khả năng hút
+                <input id="q3-t4" type="text" placeholder="..." class="inline-block w-28 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />
+                của hạt nhân giảm dần, đồng thời năng lượng liên kết H–X
+                <input id="q3-t5" type="text" placeholder="..." class="inline-block w-28 border-b-2 border-sky-400 bg-sky-50/40 px-2 py-0.5 text-center text-xs font-semibold text-slate-900 focus:outline-none" />."
+              </p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function getCheckedValues(name) {
+      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value).sort().join(',');
+    }
+
+    function gradeWorksheet() {
+      const r = state.currentRoom;
+      const feedbackEl = document.getElementById('worksheet-feedback');
+      const hints = [];
+
+      if (r === 1) {
+        const red = normText(document.getElementById('q1-red').value);
+        const ox = normText(document.getElementById('q1-ox').value);
+        const e1 = normText(document.getElementById('q1-e1').value);
+        const e2 = normText(document.getElementById('q1-e2').value);
+        const bond = normText(document.getElementById('q1-bond').value);
+        const eq = normEquation(document.getElementById('q1-eq').value);
+        const phen = document.querySelector('input[name="q1-phen"]:checked')?.value;
+
+        if (!(red === 'na' || red.includes('sodium') || red.includes('natri'))) {
+          hints.push('Câu 1a: Hãy xác định số oxi hóa trước và sau phản ứng; chất khử là chất có số oxi hóa tăng.');
+        }
+        if (!(ox === 'cl2' || ox === 'cl₂' || ox.includes('chlorine') || ox.includes('clo'))) {
+          hints.push('Câu 1b: Chất oxi hóa là chất có số oxi hóa giảm sau phản ứng.');
+        }
+        if (e1 !== 'nhường' || e2 !== 'nhận' || !bond.includes('ion')) {
+          hints.push('Câu 2: Dựa vào cấu hình electron, Na (nhóm IA) có xu hướng cho hay nhận e? Hai ion trái dấu hút nhau tạo loại liên kết gì?');
+        }
+        if (!(eq === '2na+cl2->2nacl' || eq === 'cl2+2na->2nacl')) {
+          hints.push('Câu 3: Kiểm tra lại công thức phân tử khí Cl₂ và cân bằng hệ số hai vế phương trình.');
+        }
+        if (phen !== 'b') {
+          hints.push('Câu 4: Quan sát lại ngọn lửa và màu khói trong bình ở Trạm 3 hoặc trong video thực tế.');
+        }
+      } else if (r === 2) {
+        const red = normText(document.getElementById('q2-red').value);
+        const ox = normText(document.getElementById('q2-ox').value);
+        const e1 = normText(document.getElementById('q2-e1').value);
+        const e2 = normText(document.getElementById('q2-e2').value);
+        const bond = normText(document.getElementById('q2-bond').value);
+        const eq = normEquation(document.getElementById('q2-eq').value);
+        const phen = document.querySelector('input[name="q2-phen"]:checked')?.value;
+
+        if (!(red === 'fe' || red.includes('iron') || red.includes('sắt'))) {
+          hints.push('Câu 1a: Chất khử là kim loại đã tăng số oxi hóa từ 0 lên +3.');
+        }
+        if (!(ox === 'cl2' || ox === 'cl₂' || ox.includes('chlorine') || ox.includes('clo'))) {
+          hints.push('Câu 1b: Chất oxi hóa là đơn chất khí đã giảm số oxi hóa từ 0 xuống -1.');
+        }
+        if (e1 !== 'nhường' || e2 !== 'nhận' || !(bond.includes('cộng hóa trị') || bond.includes('ion'))) {
+          hints.push('Câu 2: Nguyên tử Fe cho 3e, nguyên tử Cl thu 1e. Xét hiệu độ âm điện Δχ = χ(Cl) - χ(Fe) = 3,16 - 1,83 = 1,33 (< 1,7) để xác định loại liên kết.');
+        }
+        if (!(eq === '2fe+3cl2->2fecl3' || eq === '3cl2+2fe->2fecl3')) {
+          hints.push('Câu 3: Trong phản ứng với Cl₂, Fe thể hiện hóa trị III. Hãy cân bằng số nguyên tử Cl ở hai vế.');
+        }
+        if (phen !== 'a') {
+          hints.push('Câu 4: Quan sát lại màu sắc khói tạo thành trong bình Cl₂ ở Trạm 3 hoặc video thực tế.');
+        }
+      } else {
+        const f2p = normEquation(document.getElementById('q3-f2-prod').value);
+        const f2c = getCheckedValues('q3-f2-cond');
+        const f2f = normText(document.getElementById('q3-f2-feat').value);
+
+        const cl2p = normEquation(document.getElementById('q3-cl2-prod').value);
+        const cl2c = getCheckedValues('q3-cl2-cond');
+        const cl2f = normText(document.getElementById('q3-cl2-feat').value);
+
+        const br2p = normEquation(document.getElementById('q3-br2-prod').value);
+        const br2c = getCheckedValues('q3-br2-cond');
+        const br2f = normText(document.getElementById('q3-br2-feat').value);
+
+        const i2p = normEquation(document.getElementById('q3-i2-prod').value);
+        const i2c = getCheckedValues('q3-i2-cond');
+        const i2f = normText(document.getElementById('q3-i2-feat').value);
+
+        const t1 = normText(document.getElementById('q3-t1').value);
+        const t2 = normText(document.getElementById('q3-t2').value);
+        const t3 = normText(document.getElementById('q3-t3').value);
+        const t4 = normText(document.getElementById('q3-t4').value);
+        const t5 = normText(document.getElementById('q3-t5').value);
+
+        if (f2p !== '2hf' || f2c !== 'dark,t25' || !f2f.includes('nổ mạnh')) {
+          hints.push('Hàng H₂ + F₂: Kiểm tra sản phẩm cân bằng, tick đúng 2 ô điều kiện (ánh sáng & nhiệt độ phòng) và ghi rõ đặc điểm mức độ nổ.');
+        }
+        if (cl2p !== '2hcl' || cl2c !== 'light' || !cl2f.includes('nổ')) {
+          hints.push('Hàng H₂ + Cl₂: Kiểm tra sản phẩm cân bằng, tick ô điều kiện ánh sáng/t° và ghi rõ đặc điểm khi phản ứng.');
+        }
+        if (br2p !== '2hbr' || br2c !== 'pt,t200' || !br2f.includes('không')) {
+          hints.push('Hàng H₂ + Br₂: Kiểm tra sản phẩm cân bằng, tick đúng 2 ô (nhiệt độ & xúc tác đã dùng trên bình) và đặc điểm êm dịu (không gây nổ).');
+        }
+        if (i2p !== '2hi' || i2c !== 'pt,t300' || !i2f.includes('thuận nghịch')) {
+          hints.push('Hàng H₂ + I₂: Kiểm tra sản phẩm cân bằng, tick đúng 2 ô (nhiệt độ cao nhất & xúc tác) và đặc điểm ứng với dấu mũi tên ⇌.');
+        }
+
+        if (!(t1.includes('giảm') || t1.includes('yếu'))) {
+          hints.push('Phần 2 (Chỗ trống 1): Dựa vào thời gian trên đồng hồ và điều kiện phản ứng, khả năng phản ứng của halogen với H₂ biến đổi thế nào?');
+        }
+        if (!t2.includes('oxi hóa')) {
+          hints.push('Phần 2 (Chỗ trống 2): Halogen là phi kim có 7e lớp ngoài cùng, dễ nhận 1e nên đặc trưng bởi tính chất hóa học nào?');
+        }
+        if (!t3.includes('tăng')) {
+          hints.push('Phần 2 (Chỗ trống 3 - Cấu tạo nguyên tử): Từ F → Cl → Br → I, số lớp electron tăng dần → bán kính nguyên tử thay đổi thế nào?');
+        }
+        if (!(t4.includes('electron') || t4 === 'e')) {
+          hints.push('Phần 2 (Chỗ trống 4 - Cấu tạo nguyên tử): Bán kính càng lớn thì lực hút của hạt nhân đối với hạt mang điện âm ở lớp ngoài cùng càng yếu.');
+        }
+        if (!t5.includes('giảm')) {
+          hints.push('Phần 2 (Chỗ trống 5 - Năng lượng liên kết): Độ dài liên kết H–X tăng dần từ HF đến HI làm cho năng lượng liên kết H–X biến đổi thế nào?');
+        }
+      }
+
+      if (hints.length === 0) {
+        SoundFX.playSuccess();
+        state.completedQuizzes[r] = true;
+        if (r < 3) {
+          state.unlockedRooms[r + 1] = true;
+          feedbackEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold">🎉 Chính xác hoàn toàn! Phòng ${r + 1} đã được mở khóa.</div>`;
+          showToast(`Hoàn thành Phòng ${r}! Phòng ${r + 1} đã mở khóa.`, 'success');
+        } else {
+          feedbackEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold">🏆 Xuất sắc! Bạn đã hoàn thành cả 3 phòng thí nghiệm và Bảng 21.3!</div>`;
+          openModal(
+            '🏆 Chúc Mừng Hoàn Thành Xuất Sắc!',
+            `<p>Bạn đã hoàn thành toàn bộ <strong>3 phòng thí nghiệm ảo</strong> và trả lời chính xác tất cả phiếu học tập:</p>
+             <ul class="list-disc pl-5 space-y-1 text-slate-700">
+               <li><strong>Phòng 1:</strong> 2Na + Cl₂ → 2NaCl</li>
+               <li><strong>Phòng 2:</strong> 2Fe + 3Cl₂ → 2FeCl₃</li>
+               <li><strong>Phòng 3:</strong> Hoàn thành Bảng 21.3 và giải thích quy luật hoạt động của các halogen dựa theo cấu tạo nguyên tử &amp; năng lượng liên kết.</li>
+             </ul>`,
+            'Đóng'
+          );
+        }
+        renderHeader();
+        renderWorksheet();
+      } else {
+        SoundFX.playError();
+        feedbackEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-rose-700">⚠️ Có ${hints.length} mục chưa chính xác. Gợi ý từng bước:</div>
+            <ul class="list-disc pl-5 space-y-1">
+              ${hints.map(h => `<li>${h}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        showToast('Hãy xem gợi ý từng bước bên dưới để hoàn thiện nhé!', 'warn');
+      }
+    }
+
+    // =========================================================================
+    // RESET & RENDER ALL
+    // =========================================================================
+    function resetCurrentRoom() {
+      stopTimer();
+      resetTimerDisplay();
+      state.selectedToolId = null;
+      if (state.currentRoom === 1) state.r1 = { step: 0, naOnSpoon: false, burnerLit: false, naMelted: false, reacted: false };
+      else if (state.currentRoom === 2) state.r2 = { step: 0, feInTongs: false, burnerLit: false, feHeated: false, reacted: false };
+      else state.r3 = { selectedHalogen: null, h2Added: false, ptAdded: false, lightMode: 'dark', tempC: 25, reacting: false, lastOutcome: null, results: { F2: null, Cl2: null, Br2: null, I2: null } };
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderBench();
+      renderVideoSection();
+      renderWorksheet();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('tab-room-1').addEventListener('click', () => switchRoom(1));
+      document.getElementById('tab-room-2').addEventListener('click', () => switchRoom(2));
+      document.getElementById('tab-room-3').addEventListener('click', () => switchRoom(3));
+      document.getElementById('btn-reset-room').addEventListener('click', resetCurrentRoom);
+      document.getElementById('btn-submit-quiz').addEventListener('click', gradeWorksheet);
+      document.getElementById('btn-next-room').addEventListener('click', () => { if (state.currentRoom < 3) switchRoom(state.currentRoom + 1); });
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        SoundFX.enabled = !SoundFX.enabled;
+        document.getElementById('sound-icon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      });
+      document.getElementById('btn-guide').addEventListener('click', () => {
+        openModal(
+          'Hướng dẫn thao tác Phòng Thí Nghiệm Ảo',
+          `<ol class="list-decimal pl-5 space-y-2">
+            <li><strong>Thao tác liền mạch trực tiếp trên bàn:</strong> Kéo dụng cụ/hóa chất từ Trạm 1 sang Trạm 2 rồi sang Trạm 3 (hoặc chạm chọn vật phẩm rồi chạm vào trạm đích).</li>
+            <li><strong>Phòng 3 (X₂ + H₂):</strong> Nạp H₂ và từng Halogen vào bình, thử lần lượt từng điều kiện (ánh sáng, nhiệt độ, xúc tác Pt) và quan sát trực tiếp hiệu ứng hình ảnh, âm thanh và đồng hồ đo.</li>
+            <li><strong>Xem video thực tế &amp; làm phiếu học tập:</strong> Hoàn thành chính xác phiếu học tập để mở khóa phòng tiếp theo.</li>
+          </ol>`,
+          'Đã hiểu'
+        );
+      });
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-modal-ok').addEventListener('click', closeModal);
+      renderAll();
+    });
+  </script>
+</body>
+</html>
